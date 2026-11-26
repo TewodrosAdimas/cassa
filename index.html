@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approdo – Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, confident civic app for young people in Turin
+   IDEA: a harbour you land in – the app is the dock, the city is the sea
+   PICTURE: the working app itself inside a phone, beside a short pitch column
+   COLOUR and TYPE: deep navy night harbour, coral beacon accent, teal for "go"; Plus Jakarta Sans
+   LAYOUT: pitch column left + phone right on wide screens; phone only on mobile */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#0f1428);--ink:light-dark(#1B2340,#e9ecf7);--mute:light-dark(#5B6280,#9aa2c4);
+--card:light-dark(#ffffff,#1a2242);--line:light-dark(#e3e7f3,#2a3463);--navy:#1B2340;--coral:#FF6B57;--teal:#1f9c90;--amber:#FFB830;--violet:#6C63FF;--soft:light-dark(#f5f7fc,#141b36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px);display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:56px;align-items:center;min-height:100vh}
+.pitch h1{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:14px 0 14px;text-wrap:balance}
+.pitch p{color:var(--mute);max-width:46ch;margin:0 0 18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo svg{width:34px;height:34px}
+.pts{list-style:none;padding:0;margin:22px 0;display:grid;gap:12px}
+.pts li{display:flex;gap:12px;align-items:flex-start}
+.dot{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+.phone{background:#0b1022;border-radius:46px;padding:12px;box-shadow:0 30px 80px rgba(11,16,34,.35)}
+.app{background:var(--soft);border-radius:36px;overflow:hidden;height:min(860px,calc(100vh - 60px));min-height:640px;display:flex;flex-direction:column}
+.bar{background:var(--navy);color:#fff;padding:16px 18px 14px;display:flex;align-items:center;gap:10px}
+.bar .t{font-weight:800;font-size:19px;flex:1;white-space:nowrap}
+.bar select{max-width:52%;background:#26315A;border:0;border-radius:20px;padding:8px 12px;font-size:14px;color:#fff;min-height:36px}
+.view{flex:1;overflow-y:auto;padding:14px}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line)}
+.nav button{background:none;border:0;padding:8px 2px 10px;display:grid;justify-items:center;gap:2px;font-size:11.5px;color:var(--mute);min-height:56px}
+.nav button svg{width:22px;height:22px}
+.nav button[aria-current=true]{color:var(--coral);font-weight:700}
+h2{font-size:20px;margin:4px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center}
+.ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.ic svg{width:22px;height:22px}
+.k{font-weight:700}.s{font-size:14px;color:var(--mute)}
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.ok{background:#d8f3ef;color:#11695f}.no{background:#ffe3df;color:#b83a29}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+label{font-size:13px;font-weight:700;color:var(--mute);display:block;margin:8px 0 4px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:700;min-height:44px;background:var(--coral);color:#fff}
+.btn.g{background:var(--teal)}.btn.l{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.left{font-size:26px;font-weight:800;color:var(--teal);white-space:nowrap}
+.msgs{display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:10px 14px;border-radius:18px;font-size:15px;white-space:pre-wrap}
+.me{align-self:flex-end;background:#d8f3ef;color:#14332f;border-bottom-right-radius:6px}
+.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.composer{display:flex;gap:8px;padding:10px;background:var(--card);border-top:1px solid var(--line)}
+.composer input{flex:1;border-radius:22px}
+.round{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--teal);color:#fff}
+.round.mic{background:var(--navy)}.round.on{background:var(--coral)}
+.round svg{width:20px;height:20px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.sugg button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:7px 12px;font-size:13.5px;text-align:left;min-height:36px}
+.post{border-left:0}
+.who{display:flex;gap:4px;margin-top:8px}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border-bottom:0}
+.tg{appearance:none;width:48px;height:28px;min-height:28px;padding:0;border-radius:20px;background:var(--line);position:relative;flex:none;border:0}
+.tg:checked{background:var(--teal)}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.tg:checked::after{left:23px}
+.sos{background:var(--coral);color:#fff;border:0}
+.sos .s{color:#ffe9e5}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.v{opacity:1}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:24px}.pitch{order:2}}
+@media(max-width:480px){.wrap{padding:0}.phone{border-radius:0;padding:0;box-shadow:none}.app{border-radius:0;height:100vh;min-height:100vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="pitch">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#FF6B57" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M5 13a7 7 0 0 0 14 0M8 10h8"/></svg>Approdo</div>
+    <h1>Il tuo punto di partenza a Torino</h1>
+    <p>Prototipo funzionante: casa nel tuo budget, canali di quartiere, eventi e persone con cui andarci, con un assistente AI che risponde in qualsiasi lingua, anche a voce.</p>
+    <ul class="pts">
+      <li><span class="dot" style="background:var(--coral)">1</span><div><b>Conoscere</b><div class="s">Eventi, servizi e numeri utili del quartiere</div></div></li>
+      <li><span class="dot" style="background:var(--amber);color:#1B2340">2</span><div><b>Muoversi</b><div class="s">Case vicine a studio o lavoro, con quanto ti resta ogni mese</div></div></li>
+      <li><span class="dot" style="background:var(--teal)">3</span><div><b>Convivere</b><div class="s">“Chi viene con me?”: torinesi e nuovi arrivati insieme</div></div></li>
+    </ul>
+    <p class="note">Dati di esempio a scopo dimostrativo: annunci, prezzi, eventi e post sono inventati.</p>
+  </section>
+
+  <div class="phone"><div class="app">
+    <header class="bar">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#FF6B57" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M5 13a7 7 0 0 0 14 0M8 10h8"/></svg>
+      <div class="t">Approdo</div>
+      <select id="hood" aria-label="Quartiere"></select>
+    </header>
+    <main class="view" id="view"></main>
+    <div class="composer" id="composer" hidden>
+      <button class="round mic" id="mic" aria-label="Parla" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <input id="q" placeholder="Scrivi in qualsiasi lingua…" aria-label="Messaggio">
+      <button class="round" id="send" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12l16-8-6 16-2-7z"/></svg></button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',hood:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-4 4-6 6-6s5 2 6 6M10 20c1-4 4-6 6-6s5 2 6 6"/>',
+ ev:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/>',
+ music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',ball:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',lang:'<path d="M4 6h10M9 4v2M6 6c1 4 4 7 8 8M13 6c-1 4-4 7-8 8M14 20l4-9 4 9M15.5 17h5"/>',
+ art:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.5"/><circle cx="12" cy="7" r="1.5"/><circle cx="16" cy="10" r="1.5"/>',cup:'<path d="M5 8h12v5a6 6 0 0 1-12 0zM17 9h2a2 2 0 0 1 0 4h-2"/>',
+ pin:'<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',sos:'<path d="M12 3v18M3 12h18"/>',spk:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/>'};
+const svg=(k,c='currentColor')=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('v');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('v'),2200)};
+
+const HOODS=['San Salvario','Vanchiglia','Crocetta','Aurora','Barriera di Milano','Lingotto','Santa Rita','Cit Turin','Borgo Po','Pozzo Strada'];
+const HUBS={'Politecnico':'Politecnico (Corso Duca degli Abruzzi)','Campus Einaudi':'Campus Luigi Einaudi (UniTo)','Lingotto':'Lingotto','Porta Nuova':'Centro / Porta Nuova'};
+const HOMES=[
+ {h:'Crocetta',t:'Stanza',p:520,m:{Politecnico:6,'Campus Einaudi':22,Lingotto:20,'Porta Nuova':12}},
+ {h:'San Salvario',t:'Stanza',p:450,m:{Politecnico:12,'Campus Einaudi':16,Lingotto:15,'Porta Nuova':7}},
+ {h:'Vanchiglia',t:'Stanza',p:470,m:{Politecnico:24,'Campus Einaudi':6,Lingotto:30,'Porta Nuova':15}},
+ {h:'Aurora',t:'Stanza',p:360,m:{Politecnico:26,'Campus Einaudi':14,Lingotto:34,'Porta Nuova':17}},
+ {h:'Barriera di Milano',t:'Monolocale',p:480,m:{Politecnico:33,'Campus Einaudi':22,Lingotto:40,'Porta Nuova':24}},
+ {h:'Lingotto',t:'Monolocale',p:590,m:{Politecnico:18,'Campus Einaudi':30,Lingotto:5,'Porta Nuova':14}},
+ {h:'Santa Rita',t:'Stanza',p:400,m:{Politecnico:14,'Campus Einaudi':30,Lingotto:12,'Porta Nuova':20}},
+ {h:'Cit Turin',t:'Monolocale',p:650,m:{Politecnico:16,'Campus Einaudi':20,Lingotto:28,'Porta Nuova':10}},
+ {h:'Borgo Po',t:'Stanza',p:500,m:{Politecnico:22,'Campus Einaudi':12,Lingotto:26,'Porta Nuova':12}},
+ {h:'Pozzo Strada',t:'Monolocale',p:540,m:{Politecnico:20,'Campus Einaudi':32,Lingotto:25,'Porta Nuova':22}}];
+const CATS=[['tutti','Tutti'],['musica','Musica','music','#FF6B57'],['sport','Sport','ball','#1f9c90'],['cultura','Cultura','art','#6C63FF'],['lingue','Lingue','lang','#FFB830'],['studio','Studio','book','#3D7BFF'],['aperitivo','Aperitivo','cup','#E85D9A']];
+let EVENTS=[
+ {id:1,c:'musica',t:'Concerto gratuito sul fiume',h:'Vanchiglia',w:'Stasera · 21:00',n:12,price:'Gratis'},
+ {id:2,c:'sport',t:'Calcetto 5 vs 5',h:'Aurora',w:'Sabato · 10:00',n:6,price:'Gratis'},
+ {id:3,c:'lingue',t:'Scambio linguistico IT–EN–ES',h:'San Salvario',w:'Giovedì · 19:00',n:18,price:'Consumazione'},
+ {id:4,c:'cultura',t:'Visita guidata street art',h:'Barriera di Milano',w:'Domenica · 16:00',n:9,price:'Gratis'},
+ {id:5,c:'studio',t:'Gruppo di studio serale',h:'Crocetta',w:'Lunedì · 18:30',n:5,price:'Gratis'},
+ {id:6,c:'aperitivo',t:'Aperitivo dei nuovi arrivati',h:'San Salvario',w:'Venerdì · 19:30',n:21,price:'5 €'},
+ {id:7,c:'sport',t:'Corsa di gruppo al parco',h:'Borgo Po',w:'Domenica · 9:00',n:14,price:'Gratis'}];
+let POSTS={'San Salvario':[{u:'luca_to',t:'Qualcuno sa se c’è un medico di base che parla inglese in zona?',r:3},{u:'ines.es',t:'Cerco compagni per studiare in biblioteca la sera 📚',r:5}],
+ 'Vanchiglia':[{u:'marta88',t:'Mercatino dell’usato domenica in piazza, chi viene?',r:7}],'Aurora':[{u:'k.ahmed',t:'Dove si fa la tessera dei mezzi a prezzo ridotto?',r:2}]};
+const SERV=[['112','Numero unico di emergenza (UE)'],['Pronto soccorso più vicino','Esempio: 9 min a piedi'],['Farmacia di turno','Esempio: aperta fino alle 22:00'],['Commissariato / Polizia','Esempio: 12 min in tram']];
+let joined=new Set(), going=new Set();
+const S={tab:'chat',hood:'San Salvario',cat:'tutti',income:1300,budget:500,hub:'Politecnico',type:'Tutti',transport:40,nick:'sara_nuova',lang:'Italiano'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('approdo')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('approdo',JSON.stringify(S))}catch(e){}};
+
+$('#hood').innerHTML=HOODS.map(h=>`<option ${h===S.hood?'selected':''}>${h}</option>`).join('');
+$('#hood').addEventListener('change',e=>{S.hood=e.target.value;save();render()});
+const TABS=[['chat','Assistente','chat'],['casa','Casa','home'],['quartiere','Quartiere','hood'],['eventi','Eventi','ev'],['io','Io','me']];
+function nav(){$('#nav').innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}" aria-current="${S.tab===k}">${svg(i)}${l}</button>`).join('')}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;save();render()});
+
+/* ---------- CASA ---------- */
+function homes(){return HOMES.filter(x=>S.type==='Tutti'||x.t===S.type).map(x=>({...x,min:x.m[S.hub],left:S.income-x.p-S.transport})).sort((a,b)=>(a.p<=S.budget?0:1)-(b.p<=S.budget?0:1)||a.min-b.min)}
+function vCasa(){
+ const list=homes();
+ return `<h2>Casa nel tuo budget</h2>
+ <div class="card"><div class="grid2">
+  <div><label for="inc">Entrate mensili (€)</label><input id="inc" type="number" inputmode="numeric" value="${S.income}"></div>
+  <div><label for="bud">Affitto massimo (€)</label><input id="bud" type="number" inputmode="numeric" value="${S.budget}"></div>
+  <div><label for="hub">Vicino a</label><select id="hub">${Object.keys(HUBS).map(k=>`<option value="${k}" ${k===S.hub?'selected':''}>${k}</option>`).join('')}</select></div>
+  <div><label for="typ">Tipo</label><select id="typ">${['Tutti','Stanza','Monolocale'].map(t=>`<option ${t===S.type?'selected':''}>${t}</option>`).join('')}</select></div>
+ </div><label for="tr">Trasporti al mese (stima, €)</label><input id="tr" type="number" value="${S.transport}"></div>
+ ${list.map(x=>{const inb=x.p<=S.budget;return `<div class="card"><div class="row"><div class="ic" style="background:${inb?'var(--teal)':'#9aa2c4'}">${svg('home','#fff')}</div>
+  <div style="flex:1"><div class="k">${x.t} · ${x.h}</div><div class="s">${x.p} €/mese · ${x.min} min da ${esc(S.hub)}</div>
+  <span class="pill ${inb?'ok':'no'}">${inb?'Nel budget':'Fuori budget'}</span></div>
+  <div style="text-align:right"><div class="s">Ti restano</div><div class="left" style="${x.left<0?'color:var(--coral)':''}">${x.left} €</div></div></div></div>`}).join('')}
+ <div class="card" style="background:var(--navy);color:#fff;border:0"><div class="k">Possibili agevolazioni da verificare</div>
+ <div class="s" style="color:#c9cee3">Residenze universitarie e borse di studio (EDISU) per studenti, contributi affitto e bandi del Comune per giovani. L’assistente ti aiuta a capire se hai i requisiti.</div></div>
+ <p class="note">Calcolo: entrate − affitto − trasporti. Annunci di esempio.</p>`}
+function bindCasa(){[['inc','income'],['bud','budget'],['tr','transport']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{S[k]=Math.max(0,+e.target.value||0);save();render()}));
+ $('#hub').addEventListener('change',e=>{S.hub=e.target.value;save();render()});$('#typ').addEventListener('change',e=>{S.type=e.target.value;save();render()})}
+
+/* ---------- QUARTIERE ---------- */
+function vQuartiere(){const ps=POSTS[S.hood]||[];
+ return `<h2>Canale · ${esc(S.hood)}</h2><p class="s" style="margin-top:-6px">Domande e consigli tra chi vive qui o vuole trasferirsi.</p>
+ <div class="card"><label for="np">Fai una domanda al quartiere</label><textarea id="np" rows="2" placeholder="Es. Dove trovo un medico che parla inglese?"></textarea>
+ <div style="margin-top:8px;text-align:right"><button class="btn" id="pub">Pubblica</button></div></div>
+ ${ps.length?ps.map(p=>`<div class="card"><div class="row"><div class="av" style="background:var(--violet)">${esc(p.u[0].toUpperCase())}</div><div class="k">@${esc(p.u)}</div></div>
+ <div style="margin:8px 0">${esc(p.t)}</div><div class="s">${p.r} risposte</div></div>`).join(''):'<div class="card s">Ancora nessun post: inizia tu la conversazione.</div>'}
+ <div class="card"><div class="sw"><div><div class="k">Notifiche di quartiere</div><div class="s">Eventi e domande nella tua zona</div></div><input type="checkbox" class="tg" checked aria-label="Notifiche di quartiere"></div></div>`}
+function bindQuartiere(){$('#pub').addEventListener('click',()=>{const t=$('#np').value.trim();if(!t)return;(POSTS[S.hood]=POSTS[S.hood]||[]).unshift({u:S.nick,t,r:0});toast('Pubblicato nel canale di '+S.hood);render()})}
+
+/* ---------- EVENTI ---------- */
+const catOf=c=>CATS.find(x=>x[0]===c)||CATS[1];
+function vEventi(){const list=EVENTS.filter(e=>S.cat==='tutti'||e.c===S.cat).sort((a,b)=>(a.h===S.hood?0:1)-(b.h===S.hood?0:1));
+ return `<h2>Eventi vicino a te</h2><div class="chips">${CATS.map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${l}</button>`).join('')}</div>
+ ${list.map(e=>{const c=catOf(e.c);const n=e.n+(going.has(e.id)?1:0);return `<div class="card"><div class="row"><div class="ic" style="background:${c[3]}">${svg(c[2],'#fff')}</div>
+  <div style="flex:1"><div class="k">${esc(e.t)}</div><div class="s">${esc(e.w)} · ${esc(e.h)} · ${esc(e.price)}</div></div></div>
+  <div class="row" style="margin-top:10px;justify-content:space-between;flex-wrap:wrap"><div class="s">${n} partecipanti</div>
+  <div class="row"><button class="btn l" data-ask="${e.id}">Chi viene con me?</button><button class="btn ${going.has(e.id)?'g':''}" data-go="${e.id}">${going.has(e.id)?'Ci vado ✓':'Ci vado'}</button></div></div>
+  ${joined.has(e.id)?`<div class="card" style="margin:10px 0 0;background:var(--soft)"><div class="k">5 persone vengono con te!</div><div class="who">${['M','L','A','K','I'].map((x,i)=>`<div class="av" style="background:${['#FF6B57','#1f9c90','#6C63FF','#FFB830','#E85D9A'][i]}">${x}</div>`).join('')}</div><div class="s" style="margin-top:6px">Ritrovo: ingresso dell’evento, 15 min prima. Solo luoghi pubblici.</div></div>`:''}
+ </div>`}).join('')}
+ <div class="card"><div class="k">Proponi un’attività</div><div class="grid2"><div><label for="at">Cosa</label><input id="at" placeholder="Es. Corsa al Valentino"></div>
+ <div><label for="ac">Categoria</label><select id="ac">${CATS.slice(1).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div></div>
+ <label for="aw">Quando</label><input id="aw" placeholder="Es. Sabato · 10:00"><div style="margin-top:10px;text-align:right"><button class="btn" id="add">Pubblica attività</button></div></div>`}
+function bindEventi(){
+ $('#view').querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{S.cat=b.dataset.cat;save();render()}));
+ $('#view').querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const id=+b.dataset.go;going.has(id)?going.delete(id):going.add(id);render()}));
+ $('#view').querySelectorAll('[data-ask]').forEach(b=>b.addEventListener('click',()=>{const id=+b.dataset.ask;toast('Invito pubblicato: “Chi viene con me?”');setTimeout(()=>{joined.add(id);going.add(id);if(S.tab==='eventi')render();toast('5 persone si sono unite!')},1600)}));
+ $('#add').addEventListener('click',()=>{const t=$('#at').value.trim();if(!t)return;EVENTS.unshift({id:Date.now(),c:$('#ac').value,t,h:S.hood,w:$('#aw').value.trim()||'Da definire',n:1,price:'Gratis'});toast('Attività pubblicata in '+S.hood);render()})}
+
+/* ---------- IO ---------- */
+function vIo(){return `<h2>Il mio profilo</h2>
+ <div class="card"><label for="nk">Nickname (identità anonima)</label><input id="nk" value="${esc(S.nick)}">
+ <label for="lg">Lingua</label><select id="lg">${['Italiano','English','Español','Français','العربية','Українська','中文'].map(l=>`<option ${l===S.lang?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="card"><div class="k" style="margin-bottom:4px">Privacy e sicurezza</div>
+ <div class="sw"><div><div class="k">Mostra solo il quartiere</div><div class="s">Mai la posizione precisa o in tempo reale</div></div><input type="checkbox" class="tg" checked disabled aria-label="Mostra solo il quartiere"></div>
+ <div class="sw"><div><div class="k">Visibile per incontri</div><div class="s">Solo se lo scegli tu (opt-in)</div></div><input type="checkbox" class="tg" aria-label="Visibile per incontri"></div>
+ <div class="sw"><div><div class="k">Incontri solo in luoghi pubblici</div><div class="s">Punti di ritrovo verificati, segnalazioni e moderazione</div></div><input type="checkbox" class="tg" checked disabled aria-label="Luoghi pubblici"></div></div>
+ <h2>Servizi utili · ${esc(S.hood)}</h2>
+ ${SERV.map(([a,b],i)=>`<div class="card ${i===0?'sos':''}"><div class="row"><div class="ic" style="background:${i===0?'rgba(255,255,255,.2)':'var(--navy)'}">${svg(i===0?'sos':'pin','#fff')}</div><div><div class="k">${a}</div><div class="s">${b}</div></div></div></div>`).join('')}`}
+function bindIo(){$('#nk').addEventListener('change',e=>{S.nick=e.target.value.trim()||'utente';save()});$('#lg').addEventListener('change',e=>{S.lang=e.target.value;save();toast('Lingua: '+S.lang)})}
+
+/* ---------- ASSISTENTE ---------- */
+let MSG=[{r:'bot',t:'Ciao! Sono l’assistente di Approdo 👋\nPosso aiutarti a trovare casa nel tuo budget, scoprire eventi nel quartiere e trovare i servizi vicini. Scrivimi o parlami in qualsiasi lingua.'}];
+let sample=null,dict=null,tts=null,busy=false,ctrl=null;
+const SUG=['Cerco una stanza vicino al Politecnico, guadagno 1.300 € al mese','Mi annoio, cosa c’è stasera vicino a me?','Dove trovo un medico che parla inglese?','I just moved to Turin, where do I start?'];
+function vChat(){return `<div class="msgs" id="msgs">${MSG.map((m,i)=>`<div class="m ${m.r==='me'?'me':'bot'}">${esc(m.t)}${m.r==='bot'&&tts&&m.t?` <button class="chip" style="padding:2px 8px;min-height:28px;margin-top:6px" data-say="${i}" aria-label="Ascolta">${svg('spk')}</button>`:''}</div>`).join('')}</div>
+ ${MSG.length<3?`<div class="sugg">${SUG.map(s=>`<button data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+ ${sample?'':`<p class="note" style="margin-top:12px">Modalità demo: risposte di esempio. Con l’AI attiva le risposte sono generate dal vivo.</p>`}`}
+function bindChat(){$('#view').querySelectorAll('[data-sug]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.sug)));
+ $('#view').querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>{if(tts)tts.speak(MSG[+b.dataset.say].t.slice(0,1900)).catch(()=>{})}));
+ const v=$('#view');v.scrollTop=v.scrollHeight}
+function local(q){q=q.toLowerCase();
+ if(/casa|stanza|affitto|room|house|appart|monolocale|politecnico|alloggio/.test(q)){const inc=+(q.match(/(\d[\d.]{2,})/)||[])[1]?.replace('.','')||S.income;
+  const hub=/einaudi|unito/.test(q)?'Campus Einaudi':/lingotto/.test(q)?'Lingotto':'Politecnico';
+  const L=HOMES.filter(h=>h.p<=S.budget).sort((a,b)=>a.m[hub]-b.m[hub]).slice(0,3);
+  return `Ecco ${L.length} case nel tuo budget vicino a ${hub}:\n`+L.map(h=>`• ${h.t} a ${h.h}: ${h.p} €/mese, ${h.m[hub]} min. Ti restano circa ${inc-h.p-S.transport} € al mese.`).join('\n')+`\n\nSe sei studente, controlla anche le residenze e le borse EDISU. Vuoi che ti mostri gli eventi in queste zone?`}
+ if(/annoi|stasera|evento|eventi|bored|tonight|fare|uscire/.test(q)){const L=EVENTS.slice(0,3);return 'Ecco cosa c’è vicino a te:\n'+L.map(e=>`• ${e.t} (${e.h}), ${e.w}, ${e.price}`).join('\n')+'\n\nVai nella sezione Eventi e tocca “Chi viene con me?” per trovare compagnia.'}
+ if(/medic|dottor|doctor|ospedal|farmac|salute|emergen/.test(q))return 'Per le emergenze chiama il 112.\nPer un medico che parla inglese, chiedi nel canale del tuo quartiere: altri utenti condividono i loro consigli. Nella sezione Io trovi pronto soccorso e farmacia di turno vicini.'
+ if(/just moved|new|start|help|arrived/.test(q))return 'Welcome to Turin! Start here:\n1. Set your budget and where you study or work in “Casa”.\n2. Join your neighbourhood channel to ask questions.\n3. Check “Eventi” and tap “Who’s coming with me?” to meet people.\nI can answer in any language.';
+ return 'Posso aiutarti con casa, eventi, servizi e informazioni pratiche su Torino. Prova a chiedermi, ad esempio: “Cerco una stanza vicino al Politecnico sotto i 500 €”.'}
+function prompt(){return `Sei l'assistente di Approdo, un'app per giovani (18-30) a Torino, nuovi arrivati e residenti. Rispondi nella lingua dell'utente (lingua preferita nel profilo: ${S.lang}), in modo breve, caldo e pratico (massimo 8 righe, elenchi con •, niente markdown con asterischi).
+Regole: consiglia SOLO case con affitto <= budget dell'utente; mostra per ciascuna "ti restano" = entrate − affitto − trasporti (trasporti stimati ${S.transport} €). Per gli incontri ricorda: solo luoghi pubblici, nessun dato personale. Per emergenze indica il 112. Se un'informazione non è nei dati, dillo e suggerisci di chiedere nel canale di quartiere. Non inventare annunci, prezzi o eventi oltre a quelli forniti, e ricorda che sono dati di esempio se l'utente chiede se sono reali.
+Profilo: quartiere ${S.hood}, entrate ${S.income} €, budget affitto ${S.budget} €, vicino a ${S.hub}.
+Annunci di esempio (minuti con mezzi pubblici): ${JSON.stringify(HOMES)}
+Eventi di esempio: ${JSON.stringify(EVENTS.map(({t,h,w,price,c})=>({t,h,w,price,c})))}
+Servizi: 112 numero unico di emergenza; per pronto soccorso e farmacia di turno vicini rimanda alla sezione Io.`}
+async function ask(q){q=q.trim();if(!q||busy)return;busy=true;MSG.push({r:'me',t:q});const b={r:'bot',t:''};MSG.push(b);render();
+ if(sample){try{ctrl=new AbortController();const conv=MSG.slice(1,-1).map(m=>({role:m.r==='me'?'user':'assistant',content:m.t}));conv[0]={role:'user',content:prompt()+'\n\nDomanda: '+conv[0].content};
+   const msgEl=()=>$('#msgs')?.lastElementChild;
+   const res=await sample(conv,{cache:false,modelTier:'quick',signal:ctrl.signal,onText:({text})=>{b.t=text;const e=msgEl();if(e)e.textContent=text;const v=$('#view');v.scrollTop=v.scrollHeight}});
+   b.t=res.text||b.t}catch(e){b.t=local(q)+(e&&e.code==='rate_limited'?'\n\n(AI momentaneamente occupata: risposta di esempio)':'')}}
+ else{await new Promise(r=>setTimeout(r,700));b.t=local(q)}
+ busy=false;render()}
+$('#send').addEventListener('click',()=>{const v=$('#q').value;$('#q').value='';ask(v)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#send').click()}});
+let listening=false;
+$('#mic').addEventListener('click',()=>{if(!dict)return;if(listening){dict.stop().catch(()=>{});return}
+ dict.start().catch(err=>{if(err&&err.code==='not_granted'){$('#mic').hidden=true;toast('Microfono non autorizzato: puoi scrivere')}})});
+
+/* ---------- RENDER ---------- */
+function render(){nav();$('#composer').hidden=S.tab!=='chat';
+ const V={chat:[vChat,bindChat],casa:[vCasa,bindCasa],quartiere:[vQuartiere,bindQuartiere],eventi:[vEventi,bindEventi],io:[vIo,bindIo]}[S.tab]||[vChat,bindChat];
+ $('#view').innerHTML=V[0]();V[1]()}
+render();
+
+if(window.claude&&claude.use){
+ claude.use('sample').then(s=>{if(s){sample=s;if(S.tab==='chat')render()}}).catch(()=>{});
+ claude.use('dictation').then(d=>{if(!d)return;dict=d;$('#mic').hidden=false;
+  d.onPartial(({text})=>{$('#q').value=text});d.onFinal(({text})=>{$('#q').value=text});
+  d.onState(({state})=>{listening=state==='listening';$('#mic').classList.toggle('on',listening);if(state==='idle'&&$('#q').value.trim()&&!busy){$('#send').click()}})}).catch(()=>{});
+ claude.use('tts').then(t=>{if(t){tts=t;if(S.tab==='chat')render()}}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
